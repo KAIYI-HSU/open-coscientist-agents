@@ -41,6 +41,7 @@ setup(
         "langchain-google-genai>=2.1.5",
         "networkx>=3.5",
         "scikit-learn>=1.7.0",
+        "python-dotenv>=1.0.0",
     ],
     extras_require={
         "dev": [

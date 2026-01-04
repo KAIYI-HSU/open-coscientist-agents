@@ -50,24 +50,28 @@ pip install -e .
 ## Configuration
 
 ### Environment Variables
-Set up your API keys for model providers:
-```bash
-export OPENAI_API_KEY="your-openai-key"
-export ANTHROPIC_API_KEY="your-anthropic-key"
-export GOOGLE_API_KEY="your-google-key"
-```
 
-Set up your API key for Tavily search:
-```bash
-export TAVILY_API_KEY='your-api-key'
-```
+You can manage your environment variables using a `.env` file. A template is provided in `.env.example`.
 
-Optional, but highly recommended for monitoring and debugging, set up API keys for LangSmith:
-```bash
-export LANGSMITH_ENDPOINT="https://api.smith.langchain.com"
-export LANGSMITH_API_KEY="your-langsmith-api-key"
-export LANGSMITH_PROJECT="your-langsmith-project"
-```
+1. Copy the template:
+   ```bash
+   cp .env.example .env
+   ```
+
+2. Edit the `.env` file with your API keys:
+   ```bash
+   # LLM Providers
+   OPENAI_API_KEY=your_openai_api_key
+   ANTHROPIC_API_KEY=your_anthropic_api_key
+   GOOGLE_API_KEY=your_google_api_key
+
+   # Search Tools
+   TAVILY_API_KEY=your_tavily_api_key
+
+   # LangSmith (Optional)
+   LANGSMITH_API_KEY=your_langsmith_api_key
+   # ...
+   ```
 
 ### Web Interface
 Launch the interactive dashboard:
@@ -128,3 +132,38 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 - Built with [LangGraph](https://github.com/langchain-ai/langgraph) for agent orchestration
 - Uses [GPT Researcher](https://github.com/assafelovic/gpt-researcher) for literature analysis
 - Visualization powered by [Streamlit](https://streamlit.io/) and [Plotly](https://plotly.com/)
+
+## Architecture
+
+The system uses a supervisor-worker architecture orchestrated by LangGraph. The Supervisor Agent analyzes the current state of research and decides the next best action to take.
+
+```mermaid
+graph TD
+    User([User Input]) --> Config[Configuration Agent]
+    Config --> |Research Goal| Supervisor
+
+    subgraph "Main Research Loop"
+        Supervisor{Supervisor Agent}
+
+        Supervisor --> |"generate_new_hypotheses"| Gen[Generation Agents]
+        Supervisor --> |"evolve_hypotheses"| Evo[Evolution Agents]
+        Supervisor --> |"expand_literature_review"| Lit[Literature Review Agent]
+        Supervisor --> |"run_tournament"| Rank[Tournament/Ranking]
+        Supervisor --> |"run_meta_review"| Meta[Meta-Review Agent]
+
+        Gen --> Ref[Reflection Agent\n(Deep Verification)]
+        Evo --> Ref
+
+        Ref --> |Reviewed Hypotheses| Supervisor
+        Lit --> |New Subtopics| Supervisor
+        Rank --> |Elo Ratings| Supervisor
+        Meta --> |Strategic Insight| Supervisor
+    end
+
+    Supervisor --> |"finish"| Report[Final Report Agent]
+    Report --> Output([Final Output])
+
+    style Supervisor fill:#f9f,stroke:#333,stroke-width:2px
+    style User fill:#fff,stroke:#333
+    style Output fill:#fff,stroke:#333
+```
