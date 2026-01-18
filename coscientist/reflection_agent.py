@@ -347,7 +347,9 @@ def build_deep_verification_agent(
         else:
             return END
 
-    graph.add_conditional_edges("desk_reject", should_continue)
+    graph.add_conditional_edges(
+        "desk_reject", should_continue, ["start_parallel", END]
+    )
 
     # Create parallel branches from start_parallel
     graph.add_edge("start_parallel", "assumption_decomposer")
